@@ -36,11 +36,30 @@ export function GameCard({ game, onEdit, onDisable, onDelete }: Props) {
             !isActive && "grayscale-[40%]",
           )}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
 
-        {/* Top badges */}
-        <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
-          {/* Platform badge */}
+        {/*
+          FIX — gradient: anchored to the full container with explicit stop positions.
+          - bottom (0%) → full background color → title is always readable
+          - 40% height → background/50 (half-way fade)
+          - 75% height → transparent
+          Using inset-0 so the gradient scales with the container, not the image,
+          meaning the shadow stays correct even when the image scales on hover.
+        */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to top, var(--color-background) 0%, color-mix(in oklch, var(--color-background) 55%, transparent) 40%, transparent 75%)",
+          }}
+        />
+
+        {/*
+          FIX — badges: platform badge top-right, status badge top-left.
+          Both sit on the same row (same top-3) on opposite corners.
+        */}
+
+        {/* Platform badge — top-right corner */}
+        <div className="absolute top-3 right-3">
           <span
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur border",
@@ -52,8 +71,10 @@ export function GameCard({ game, onEdit, onDisable, onDelete }: Props) {
             <Gamepad2 className="h-3 w-3" />
             {platformLabel(game.platform)}
           </span>
+        </div>
 
-          {/* Status badge */}
+        {/* Status badge — top-left corner (opposite side, same height) */}
+        <div className="absolute top-3 left-3">
           <span
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur border",
@@ -72,13 +93,13 @@ export function GameCard({ game, onEdit, onDisable, onDelete }: Props) {
           </span>
         </div>
 
-        {/* Title */}
+        {/* Title — sits on top of the gradient */}
         <div className="absolute inset-x-4 bottom-3">
           <h3 className="text-lg font-bold text-white drop-shadow-lg">{game.title}</h3>
         </div>
       </div>
 
-      {/* Stats */}
+      {/* Stats row */}
       <div className="grid grid-cols-4 gap-2 p-4 border-b border-border">
         <Stat label="اکانت‌ها" value={stats.totalAccounts} />
         <Stat label="فعال" value={stats.activeAccounts} tone="success" />
@@ -88,7 +109,7 @@ export function GameCard({ game, onEdit, onDisable, onDelete }: Props) {
 
       {/* Footer actions */}
       <div className="flex items-center gap-2 p-4">
-        {/* Primary navigation — takes remaining space */}
+        {/* Primary navigation */}
         <Link
           to={`/games/${game.id}`}
           className="group/btn flex flex-1 items-center justify-between rounded-xl gradient-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-soft transition-all hover:shadow-glow"
@@ -109,7 +130,7 @@ export function GameCard({ game, onEdit, onDisable, onDelete }: Props) {
           </button>
         )}
 
-        {/* Disable / Delete */}
+        {/* Disable / Enable toggle */}
         {can("game.disable") && onDisable && (
           <button
             onClick={() => onDisable(game)}
@@ -126,6 +147,7 @@ export function GameCard({ game, onEdit, onDisable, onDelete }: Props) {
           </button>
         )}
 
+        {/* Delete */}
         {can("game.delete") && onDelete && (
           <button
             onClick={() => onDelete(game)}

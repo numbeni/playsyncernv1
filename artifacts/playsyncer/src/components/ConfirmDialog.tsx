@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,8 +21,6 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: Props) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-
   // Close on Escape
   useEffect(() => {
     if (!open) return;
@@ -33,7 +31,7 @@ export function ConfirmDialog({
     return () => document.removeEventListener("keydown", handler);
   }, [open, onCancel]);
 
-  // Lock body scroll
+  // Lock body scroll; overlay itself is scrollable
   useEffect(() => {
     if (open) document.body.style.overflow = "hidden";
     else document.body.style.overflow = "";
@@ -43,60 +41,61 @@ export function ConfirmDialog({
   if (!open) return null;
 
   return (
+    /* Scrollable overlay — same pattern as GameFormModal */
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in"
+      className="fixed inset-0 z-50 overflow-y-auto animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
     >
-      {/* Backdrop */}
+      {/* Backdrop — fixed so it doesn't scroll */}
       <div
-        className="absolute inset-0 bg-background/70 backdrop-blur-sm"
+        className="fixed inset-0 bg-background/70 backdrop-blur-sm"
         onClick={onCancel}
       />
 
-      {/* Panel */}
-      <div
-        ref={dialogRef}
-        className="relative w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-elevated animate-slide-up"
-      >
-        <div className="flex items-start gap-4">
-          <div
-            className={cn(
-              "grid h-11 w-11 shrink-0 place-items-center rounded-xl",
-              confirmVariant === "danger"
-                ? "bg-destructive/15 text-destructive"
-                : "bg-warning/15 text-warning",
-            )}
-          >
-            <AlertTriangle className="h-5 w-5" />
+      {/* Centering wrapper */}
+      <div className="flex min-h-full items-center justify-center p-4">
+        {/* Panel */}
+        <div className="relative w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-elevated animate-slide-up">
+          <div className="flex items-start gap-4">
+            <div
+              className={cn(
+                "grid h-11 w-11 shrink-0 place-items-center rounded-xl",
+                confirmVariant === "danger"
+                  ? "bg-destructive/15 text-destructive"
+                  : "bg-warning/15 text-warning",
+              )}
+            >
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 id="confirm-title" className="text-base font-semibold leading-tight">
+                {title}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{description}</p>
+            </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <h2 id="confirm-title" className="text-base font-semibold leading-tight">
-              {title}
-            </h2>
-            <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{description}</p>
-          </div>
-        </div>
 
-        <div className="mt-6 flex items-center justify-end gap-2.5">
-          <button
-            onClick={onCancel}
-            className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors"
-          >
-            انصراف
-          </button>
-          <button
-            onClick={onConfirm}
-            className={cn(
-              "inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-soft transition-all",
-              confirmVariant === "danger"
-                ? "bg-destructive hover:bg-destructive/90"
-                : "bg-warning hover:bg-warning/90",
-            )}
-          >
-            {confirmLabel}
-          </button>
+          <div className="mt-6 flex items-center justify-end gap-2.5">
+            <button
+              onClick={onCancel}
+              className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors"
+            >
+              انصراف
+            </button>
+            <button
+              onClick={onConfirm}
+              className={cn(
+                "inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-soft transition-all",
+                confirmVariant === "danger"
+                  ? "bg-destructive hover:bg-destructive/90"
+                  : "bg-warning hover:bg-warning/90",
+              )}
+            >
+              {confirmLabel}
+            </button>
+          </div>
         </div>
       </div>
     </div>
