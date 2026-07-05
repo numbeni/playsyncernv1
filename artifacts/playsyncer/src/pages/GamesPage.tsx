@@ -1,12 +1,25 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { SmartSearch } from "@/components/SmartSearch";
 import { GameCard } from "@/components/GameCard";
+import { GameFormModal, type GameFormData } from "@/components/GameFormModal";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { getGameStats } from "@/domain/games/stats";
-import { games } from "@/mocks/playSyncerMockData";
+import { can } from "@/domain/permissions/permissions";
+import { useGames } from "@/hooks/useGames";
+import type { Game } from "@/domain/games/types";
+
+type DialogState =
+  | { kind: "none" }
+  | { kind: "add" }
+  | { kind: "edit"; game: Game }
+  | { kind: "disable"; game: Game }
+  | { kind: "delete"; game: Game };
 
 export default function GamesPage() {
+  const { games, mutations } = useGames();
   const [query, setQuery] = useState("");
+  const [dialog, setDialog] = useState<DialogState>({ kind: "none" });
 
   useEffect(() => {
     document.title = "بازی‌ها — PlaySyncer";
@@ -18,7 +31,7 @@ export default function GamesPage() {
     return games.filter(
       (g) => g.title.toLowerCase().includes(q) || g.id.toLowerCase().includes(q),
     );
-  }, [query]);
+  }, [query, games]);
 
   const totals = useMemo(() => {
     return games.reduce(
@@ -32,7 +45,42 @@ export default function GamesPage() {
       },
       { games: 0, accounts: 0, slots: 0, assignments: 0 },
     );
-  }, []);
+  }, [games]);
+
+  // --- Handlers ---
+
+  const handleAdd = useCallback(
+    (data: GameFormData) => {
+      mutations.addGame(data);
+      setDialog({ kind: "none" });
+    },
+    [mutations],
+  );
+
+  const handleEdit = useCallback(
+    (data: GameFormData) => {
+      if (dialog.kind !== "edit") return;
+      mutations.editGame(dialog.game.id, data);
+      setDialog({ kind: "none" });
+    },
+    [dialog, mutations],
+  );
+
+  const handleToggleDisable = useCallback(() => {
+    if (dialog.kind !== "disable") return;
+    mutations.toggleGameStatus(dialog.game.id);
+    setDialog({ kind: "none" });
+  }, [dialog, mutations]);
+
+  const handleDelete = useCallback(() => {
+    if (dialog.kind !== "delete") return;
+    mutations.deleteGame(dialog.game.id);
+    setDialog({ kind: "none" });
+  }, [dialog, mutations]);
+
+  const disableGame = dialog.kind === "disable" ? dialog.game : null;
+  const isCurrentlyActive = disableGame?.status === "active";
+  const deleteGame = dialog.kind === "delete" ? dialog.game : null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
@@ -46,10 +94,16 @@ export default function GamesPage() {
             مدیریت بازی‌ها و اکانت‌های PlayStation
           </p>
         </div>
-        <button className="shrink-0 inline-flex items-center gap-2 rounded-xl gradient-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-soft transition-shadow hover:shadow-glow sm:px-4">
-          <Plus className="h-4 w-4" />
-          <span className="hidden sm:inline">افزودن بازی</span>
-        </button>
+
+        {can("game.create") && (
+          <button
+            onClick={() => setDialog({ kind: "add" })}
+            className="shrink-0 inline-flex items-center gap-2 rounded-xl gradient-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-soft transition-shadow hover:shadow-glow sm:px-4"
+          >
+            <Plus className="h-4 w-4" />
+            <span className="hidden sm:inline">افزودن بازی</span>
+          </button>
+        )}
       </header>
 
       <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -60,24 +114,75 @@ export default function GamesPage() {
       </section>
 
       <section className="mt-6">
-        <SmartSearch onGameFilter={setQuery} />
+        <SmartSearch onGameFilter={setQuery} games={games} />
       </section>
 
       <section className="mt-8">
         {filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
             <p className="text-sm text-muted-foreground">
-              بازی‌ای با «{query}» پیدا نشد.
+              {query
+                ? `بازی‌ای با «${query}» پیدا نشد.`
+                : "هیچ بازی‌ای وجود ندارد. اولین بازی را اضافه کنید."}
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((g) => (
-              <GameCard key={g.id} game={g} />
+              <GameCard
+                key={g.id}
+                game={g}
+                onEdit={(game) => setDialog({ kind: "edit", game })}
+                onDisable={(game) => setDialog({ kind: "disable", game })}
+                onDelete={(game) => setDialog({ kind: "delete", game })}
+              />
             ))}
           </div>
         )}
       </section>
+
+      {/* Add Game modal */}
+      <GameFormModal
+        open={dialog.kind === "add"}
+        mode="add"
+        onSave={handleAdd}
+        onClose={() => setDialog({ kind: "none" })}
+      />
+
+      {/* Edit Game modal */}
+      <GameFormModal
+        open={dialog.kind === "edit"}
+        mode="edit"
+        initial={dialog.kind === "edit" ? dialog.game : undefined}
+        onSave={handleEdit}
+        onClose={() => setDialog({ kind: "none" })}
+      />
+
+      {/* Disable / Enable confirmation */}
+      <ConfirmDialog
+        open={dialog.kind === "disable"}
+        title={isCurrentlyActive ? "غیرفعال‌سازی بازی" : "فعال‌سازی بازی"}
+        description={
+          isCurrentlyActive
+            ? `آیا مطمئنید که می‌خواهید «${disableGame?.title}» را غیرفعال کنید؟ اکانت‌ها دست‌نخورده می‌مانند.`
+            : `آیا می‌خواهید «${disableGame?.title}» را دوباره فعال کنید؟`
+        }
+        confirmLabel={isCurrentlyActive ? "غیرفعال‌سازی" : "فعال‌سازی"}
+        confirmVariant="warning"
+        onConfirm={handleToggleDisable}
+        onCancel={() => setDialog({ kind: "none" })}
+      />
+
+      {/* Delete confirmation */}
+      <ConfirmDialog
+        open={dialog.kind === "delete"}
+        title="حذف بازی"
+        description={`آیا از حذف «${deleteGame?.title}» مطمئنید؟ این عمل قابل بازگشت نیست.`}
+        confirmLabel="حذف دائمی"
+        confirmVariant="danger"
+        onConfirm={handleDelete}
+        onCancel={() => setDialog({ kind: "none" })}
+      />
     </div>
   );
 }

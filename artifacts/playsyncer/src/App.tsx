@@ -1,6 +1,7 @@
 import { Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { SidebarProvider } from "@/hooks/useSidebar";
+import { GamesProvider } from "@/hooks/useGames";
 import { AppSidebar } from "@/components/AppSidebar";
 import GamesPage from "@/pages/GamesPage";
 import GameDetailPage from "@/pages/GameDetailPage";
@@ -14,12 +15,14 @@ export default function App() {
   return (
     <ThemeProvider>
       <SidebarProvider>
-        <div className="flex min-h-dvh w-full flex-col bg-transparent text-foreground lg:flex-row">
-          <AppSidebar />
-          <main className="min-w-0 w-full flex-1">
-            <AnimatedRoutes />
-          </main>
-        </div>
+        <GamesProvider>
+          <div className="flex min-h-dvh w-full flex-col bg-transparent text-foreground lg:flex-row">
+            <AppSidebar />
+            <main className="min-w-0 w-full flex-1">
+              <AnimatedRoutes />
+            </main>
+          </div>
+        </GamesProvider>
       </SidebarProvider>
     </ThemeProvider>
   );

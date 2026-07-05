@@ -86,6 +86,7 @@ export const games: Game[] = [
     title: "GTA VI",
     cover: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=800&auto=format&fit=crop",
     platform: "PS5_ONLY",
+    status: "active",
     accounts: makeAccounts("gta6", "PS5_ONLY", 6),
   },
   {
@@ -93,6 +94,7 @@ export const games: Game[] = [
     title: "EA Sports FC 25",
     cover: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800&auto=format&fit=crop",
     platform: "PS4_AND_PS5",
+    status: "active",
     accounts: makeAccounts("ea-fc25", "PS4_AND_PS5", 8),
   },
   {
@@ -100,6 +102,7 @@ export const games: Game[] = [
     title: "Call of Duty: Black Ops 6",
     cover: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=800&auto=format&fit=crop&sat=-50",
     platform: "PS4_AND_PS5",
+    status: "active",
     accounts: makeAccounts("cod-bo6", "PS4_AND_PS5", 5),
   },
   {
@@ -107,6 +110,7 @@ export const games: Game[] = [
     title: "Marvel's Spider-Man 2",
     cover: "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=800&auto=format&fit=crop",
     platform: "PS5_ONLY",
+    status: "active",
     accounts: makeAccounts("spiderman2", "PS5_ONLY", 4),
   },
   {
@@ -114,6 +118,7 @@ export const games: Game[] = [
     title: "God of War: Ragnarök",
     cover: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&auto=format&fit=crop",
     platform: "PS4_AND_PS5",
+    status: "inactive",
     accounts: makeAccounts("gow-ragnarok", "PS4_AND_PS5", 7),
   },
   {
@@ -121,6 +126,7 @@ export const games: Game[] = [
     title: "Hogwarts Legacy",
     cover: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop",
     platform: "PS4_AND_PS5",
+    status: "active",
     accounts: makeAccounts("hogwarts", "PS4_AND_PS5", 3),
   },
 ];

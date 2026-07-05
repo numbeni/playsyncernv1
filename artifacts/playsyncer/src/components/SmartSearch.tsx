@@ -4,14 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { SearchHit } from "@/domain/search/types";
 import { runSmartSearch } from "@/domain/search/smartSearch";
-import { games } from "@/mocks/playSyncerMockData";
+import { games as mockGames } from "@/mocks/playSyncerMockData";
+import type { Game } from "@/domain/games/types";
 
 interface Props {
+  /** Callback to filter game cards by a simple query (game title) */
   onGameFilter?: (query: string) => void;
+  /** Live games list. Defaults to mock data when omitted. */
+  games?: Game[];
   className?: string;
 }
 
-export function SmartSearch({ onGameFilter, className }: Props) {
+export function SmartSearch({ onGameFilter, games = mockGames, className }: Props) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -31,7 +35,7 @@ export function SmartSearch({ onGameFilter, className }: Props) {
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
-  // FIX: implement ⌘K / Ctrl+K keyboard shortcut
+  // ⌘K / Ctrl+K shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {

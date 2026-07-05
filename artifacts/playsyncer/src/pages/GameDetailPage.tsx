@@ -5,7 +5,7 @@ import { AccountCard } from "@/components/AccountCard";
 import type { Account } from "@/domain/accounts/types";
 import { platformLabel } from "@/domain/games/platform";
 import { getGameStats } from "@/domain/games/stats";
-import { games } from "@/mocks/playSyncerMockData";
+import { useGames } from "@/hooks/useGames";
 import NotFoundPage from "./NotFoundPage";
 
 export default function GameDetailPage() {
@@ -13,6 +13,8 @@ export default function GameDetailPage() {
   const [search] = useSearchParams();
   const highlight = search.get("highlight") ?? undefined;
 
+  // Read from shared context so edits from GamesPage are reflected here
+  const { games } = useGames();
   const game = games.find((g) => g.id === gameId);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function GameDetailPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
-      {/* FIX: breadcrumb uses ChevronLeft as RTL separator (content flows right→left) */}
+      {/* Breadcrumb — ChevronLeft is RTL-correct separator */}
       <div className="mb-4 flex items-center gap-2 text-xs text-muted-foreground">
         <Link to="/" className="hover:text-foreground transition-colors">
           بازی‌ها
@@ -48,10 +50,17 @@ export default function GameDetailPage() {
           <div className="p-5 sm:p-6">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
               <div className="min-w-0">
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/30 px-2.5 py-1 text-[11px] font-semibold text-primary">
-                  <Gamepad2 className="h-3 w-3" />
-                  {platformLabel(game.platform)}
-                </span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 border border-primary/30 px-2.5 py-1 text-[11px] font-semibold text-primary">
+                    <Gamepad2 className="h-3 w-3" />
+                    {platformLabel(game.platform)}
+                  </span>
+                  {game.status === "inactive" && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted border border-border px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                      غیرفعال
+                    </span>
+                  )}
+                </div>
                 <h1 className="mt-2 truncate text-2xl font-bold tracking-tight sm:text-3xl">
                   {game.title}
                 </h1>
@@ -85,17 +94,25 @@ export default function GameDetailPage() {
           </h2>
         </div>
 
-        <div className="space-y-3">
-          {game.accounts.map((acc: Account) => (
-            <AccountCard
-              key={acc.id}
-              account={acc}
-              platform={game.platform}
-              gameTitle={game.title}
-              highlighted={highlight === acc.id}
-            />
-          ))}
-        </div>
+        {game.accounts.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
+            <p className="text-sm text-muted-foreground">
+              هنوز اکانتی برای این بازی اضافه نشده است.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {game.accounts.map((acc: Account) => (
+              <AccountCard
+                key={acc.id}
+                account={acc}
+                platform={game.platform}
+                gameTitle={game.title}
+                highlighted={highlight === acc.id}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

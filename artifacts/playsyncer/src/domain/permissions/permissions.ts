@@ -7,6 +7,7 @@ export type PermissionAction =
   | "account.view.details"
   | "game.create"
   | "game.edit"
+  | "game.disable"
   | "game.delete"
   | "slot.assignCustomer"
   | "slot.removeCustomer"
